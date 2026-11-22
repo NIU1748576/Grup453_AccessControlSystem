@@ -1,7 +1,5 @@
 package baseNoStates;
 
-import java.util.ArrayList;
-
 public class User {            
   // Represents a user of the access control system.
   // Each user has unique credentials and belongs to a user group.

@@ -1,7 +1,6 @@
 package baseNoStates;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 
 public final class DirectoryDoors {        
   // Legacy class previously used to create and manage doors. 
@@ -10,7 +9,7 @@ public final class DirectoryDoors {
 
   public static void makeDoors() {    
     //Outdated method. It used to create all doors. Now it just prints a debugging message if it's ever used by accident. Duty relegated to DirectoryAreas.
-    System.out.println("Creant Portes");
+    System.out.println("Creating Doors");
   }
 
   public static void setAllDoors(ArrayList<Door> doors) {  

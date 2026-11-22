@@ -93,7 +93,7 @@ public class WebServer {
             System.out.println("created request " + typeRequest + " " + request);
             request.process();
             System.out.println("processed request " + typeRequest + " " + request);
-            // Make the answer as a JSON string, to be sent to the Javascript client
+            // Make the answer as a JSON string, to be sent to the JavaScript client
             String answer = makeJsonAnswer(request);
             System.out.println("answer\n" + answer);
             // Here we send the response to the client
@@ -111,7 +111,7 @@ public class WebServer {
     }
 
     private Request makeRequest(String[] tokens) {
-      // always return request because it contains the answer for the Javascript client
+      // always return request because it contains the answer for the JavaScript client
       System.out.print("tokens : ");
       for (String token : tokens) {
         System.out.print(token + ", ");

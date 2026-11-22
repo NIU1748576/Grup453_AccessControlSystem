@@ -1,8 +1,5 @@
 package baseNoStates;
 
-import baseNoStates.requests.RequestReader;
-import org.json.JSONObject;
-
 import java.util.ArrayList;
 
 public abstract class Area {          
@@ -20,10 +17,6 @@ public abstract class Area {
   public String getId() {
     return id;
   }   //Returns the area's id.
-
-  public Area getParent() {    //Returns the area's parent area (unless it's rootArea, in which case it returns null).
-    return parent;
-  }
 
   public abstract ArrayList<Door> getDoorsGivingAccess();      //Abstract function. Returns ArrayList of doors giving access to the area.
   public abstract Area findAreaById(String id);     //Abstract function. Returns Area object given its id.

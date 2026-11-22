@@ -5,7 +5,7 @@ import java.util.ArrayList;
 public class UserGroup {                                           
     // Represents a group of users sharing common privileges and access rules. 
     // Instead of hardcoding permissions, schedules, or restrictions for every single user individually, 
-    // we use this class to assign rules to an entire group at once and then we assign users to the groups.
+    // we use this class to assign rules to an entire group at once, and then we assign users to the groups.
     
     private final String name;
     private final ArrayList<User> users = new ArrayList<>(); // List of user objects belonging to this group
