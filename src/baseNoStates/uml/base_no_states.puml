@@ -13,19 +13,16 @@ DirectoryDoors --> "*" Door : "allDoors"
 class Door implements ClockObserver{
 - id : String
 - closed : boolean
-- locked : boolean
-- propped : boolean
-- unlockedShortly : boolean
-- unlockTime : LocalDateTime
+- state : DoorState
 - fromSpace : Space
 - toSpace : Space
 + processRequest(request : RequestReader)
 '+ toJson() : JSONObject
 '+ toString() : String
 '+ isClosed() :boolean
-- doAction(action : String)
 + getFromSpace() : Space
 + getToSpace() : Space
+- doAction(action : String)
 + update(now : LocalDateTime)
 }
 
@@ -118,6 +115,87 @@ interface ClockObserver {
 }
 
 Clock --> "*" ClockObserver : ClockObserver
+
+abstract class DoorState {
+#door : Door
++open()
++close()
++lock()
++unlock()
++unlockShortly()
++update(now : LocalDateTime)
++getName() : String
+}
+
+Door --> DoorState : "state"
+
+class Locked {
++open()
++close()
++lock()
++unlock()
++unlockShortly()
++update(now : LocalDateTime)
++getName() : String
+}
+
+class Propped {
++open()
++close()
++lock()
++unlock()
++unlockShortly()
++update(now : LocalDateTime)
++getName() : String
+}
+
+class Unlocked {
++open()
++close()
++lock()
++unlock()
++unlockShortly()
++update(now : LocalDateTime)
++getName() : String
+}
+
+class UnlockedShortly {
+-timeSinceUnlockedShortly : LocalDateTime
++open()
++close()
++lock()
++unlock()
++unlockShortly()
++update(now : LocalDateTime)
++getName() : String
+}
+
+
+Locked --|> DoorState
+
+Propped --|> DoorState
+
+Unlocked --|> DoorState
+
+UnlockedShortly --|> DoorState
+
+class Actions {
++{static} LOCK : String
++{static} UNLOCK : String
++{static} UNLOCK_SHORTLY : String
++{static} OPEN : String
++{static} CLOSE : String
+}
+
+class States {
++{static} LOCKED : String
++{static} UNLOCKED : String
++{static} UNLOCKED_SHORTLY : String
++{static} PROPPED : String
+}
+
+States -[hidden]up- Door
+Actions -[hidden]up- Door
 
 class Main {
 + {static} main(args : String)
