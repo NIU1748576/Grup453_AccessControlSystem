@@ -3,22 +3,24 @@ package baseNoStates;
 import baseNoStates.requests.RequestReader;
 import org.json.JSONObject;
 import java.time.LocalDateTime;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
-public class Door implements ClockObserver {
-  // Class meant to represent a physical door connecting two spaces.
+// Class meant to represent a physical door connecting two spaces.
 // Users with certain permissions can interact with it in a variety of ways (open, close, lock, unlock, etc.)
 // We use this class as the "Observer" of the observer design pattern, because that way we can have an external
 // object change periodically to know if the door has been unlocked shortly at least 10 seconds to lock it again.
 // It also has the "Context" role in the state pattern.
+public class Door implements ClockObserver {
   private final String id;
   private boolean closed;
   private DoorState state;
   private final Space fromSpace;
   private final Space toSpace;
+  // Spaces need to know their incoming doors to realize what space they lead to.
+  private static final Logger logger = LoggerFactory.getLogger(Door.class);
 
   public Door(String id, Space fromSpace, Space toSpace) {
-    //Class constructor.
-// Initializes the door and registers it with the destination space.
     this.id = id;
     this.closed = true;
     this.state = new Unlocked(this);
@@ -28,24 +30,24 @@ public class Door implements ClockObserver {
       toSpace.addDoorGivingAccess(this);
     }
   }
-  // Spaces need to know their incoming doors to realize what
-// space they lead to.
+
 
   //Prebuilt method
   public void processRequest(RequestReader request) {
-    // it is the Door that process the request because the door has and knows
-    // its state, and if closed or open
+    logger.debug("door request received");
     if (request.isAuthorized()) {
+      logger.debug("door request authorized");
       String action = request.getAction();
       doAction(action);
     } else {
-      System.out.println("not authorized");
+      logger.warn("request not authorized");
     }
     request.setDoorStateName(getStateName());
   }
 
   public void setState(DoorState state) {
     this.state = state;
+
   }
 
   public void setClosed(boolean closed) {
@@ -70,11 +72,6 @@ public class Door implements ClockObserver {
     return toSpace;
   }
 
-  public DoorState getState() {
-    return state;
-  }
-
-  // Executes a specific door action (OPEN, CLOSE, LOCK, UNLOCK or UNLOCK_SHORTLY)
   public void doAction(String action) {
     switch (action) {
       case Actions.OPEN:

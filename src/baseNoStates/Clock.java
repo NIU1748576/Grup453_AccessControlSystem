@@ -1,19 +1,23 @@
 package baseNoStates;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Timer;
 import java.util.TimerTask;
 
+// Singleton class. "Observable" subject of the Observer pattern.
+// Ticks every second and notifies all registered ClockObservers
+// (doors that have been unlocked shortly).
 public final class Clock {
-    // Singleton. "Observable" subject of the Observer pattern.
-    // Ticks every second and notifies all registered ClockObservers
-    // (doors that have been unlocked shortly).
     private static final Clock instance = new Clock();
     private final ArrayList<ClockObserver> observers = new ArrayList<>();
+    private final Logger logger = LoggerFactory.getLogger(Clock.class);
 
     private Clock() {
         // Starts a timer that fires every second when the instance is created.
+        logger.debug("Creating instance of Clock");
         Timer timer = new Timer();
         timer.scheduleAtFixedRate(new TimerTask() {
             @Override

@@ -1,15 +1,6 @@
 @startuml
 skinparam classAttributeIconSize 0
 
-class DirectoryDoors {
-- {static} allDoors : Door[]
-+ {static} makeDoors()
-+ {static} findDoorById(id : String) : Door
-+ {static} getAllDoors() : Door[]
-}
-
-DirectoryDoors --> "*" Door : "allDoors"
-
 class Door implements ClockObserver{
 - id : String
 - closed : boolean
@@ -27,9 +18,12 @@ class Door implements ClockObserver{
 }
 
 class DirectoryUsers {
-- {static} users : User[]
-+ {static} makeUsers()
-+ {static} findUserByCredential(credential : String) : User
+- {static} instance : DirectoryUsers
+- users : User[]
+- DirectoryUsers()
++ {static} getInstance() : DirectoryUsers
++ makeUsers()
++ findUserByCredential(credential : String) : User
 }
 
 DirectoryUsers --> "*" User : "users"
@@ -44,9 +38,12 @@ class User {
 }
 
 class DirectoryUserGroups {
-- {static} userGroups : UserGroup[]
-+ {static} makeUserGroups()
-+ {static} getUserGroups() : UserGroup[]
+- {static} instance : DirectoryUserGroups
+- userGroups : UserGroup[]
+- DirectoryUserGroups()
++ {static} getInstance() : DirectoryUserGroups
++ makeUserGroups()
++ getUserGroups() : UserGroup[]
 }
 
 class UserGroup {
@@ -58,56 +55,90 @@ class UserGroup {
 }
 
 class DirectoryAreas {
-- {static} rootArea : Area
-- {static} allDoors : Door[]
-+ {static} makeArea()
-+ {static} findAreaById(String id) : Area
-+ {static} findDoorById(String id) : Door
-+ {static} getAllDoors() : Door[]
+- {static} instance : DirectoryAreas
+- rootArea : Area
+- allDoors : Door[]
+- DirectoryAreas()
++ {static} getInstance() : DirectoryAreas
++ makeArea()
++ findAreaById(id : String) : Area
++ findDoorById(id : String) : Door
++ getAllDoors() : Door[]
 }
 
 DirectoryAreas --> "1" Area : "rootArea"
+DirectoryAreas --> "*" Door : "allDoors"
+DirectoryAreas ..> FindAreaByIdVisitor
 
-class Area {
-- id : String
+abstract class Area {
+# id : String
+# description : String
 - parent : Area
-+ getDoorsGivingAccess() : Door[]
-+ findAreaById(String id) : Area
-+ getSpaces() : Space[]
-
++ getId() : String
++ getParent() : Area
++ {abstract} acceptVisitor(visitor : AreaVisitor)
 }
 
 class Partition {
 - children : Area[]
-+ getDoorsGivingAccess() : Door[]
-+ findAreaById(String id) : Area
-+ getSpaces() : Space[]
 + addChild(area : Area)
++ getChildren() : Area[]
++ acceptVisitor(visitor : AreaVisitor)
 }
 
 class Space {
-- doors : Door[]
+- doorsGivingAccess : Door[]
 + addDoorGivingAccess(door : Door)
 + getDoorsGivingAccess() : Door[]
-+ findAreaById(String id) : Area
-+ getSpaces() : Space[]
++ acceptVisitor(visitor : AreaVisitor)
 }
 
-Space --> "*" Door : "doors"
-Space <-- "1" Door : "getFromSpace(), getToSpace()"
+interface AreaVisitor {
++ visitSpace(space : Space)
++ visitPartition(partition : Partition)
+}
+
+class DoorsGivingAccessVisitor {
+- doors : Door[]
++ visitSpace(space : Space)
++ visitPartition(partition : Partition)
++ getDoors() : Door[]
+}
+
+class FindAreaByIdVisitor {
+- targetId : String
+- foundArea : Area
++ visitSpace(space : Space)
++ visitPartition(partition : Partition)
++ getFoundArea() : Area
+}
+
+DoorsGivingAccessVisitor ..|> AreaVisitor
+FindAreaByIdVisitor ..|> AreaVisitor
+Area ..> AreaVisitor : "acceptVisitor"
+DoorsGivingAccessVisitor --> "*" Door : "doors"
+FindAreaByIdVisitor --> "0..1" Area : "foundArea"
+
+Space --> "*" Door : "doorsGivingAccess"
+Space <.. "1" Door : "getFromSpace(), getToSpace()"
 
 DirectoryUserGroups o-- "1..*" UserGroup : userGroups
 UserGroup *-- "*" User : users
 
 Area <|-- Partition
+Partition *--> "1..*" Area : "children"
 Area <|-- Space
 
-Space <-- "1" User : canBeInSpace
+Space <.. "1" User : canBeInSpace
 
 class Clock {
 - {static} instance : Clock
 - observers : ClockObserver[]
 - Clock()
++ {static} getInstance() : Clock
++ addObserver(door : ClockObserver)
++ deleteObserver(door : ClockObserver)
+- notifyObservers()
 }
 
 interface ClockObserver {
@@ -170,13 +201,9 @@ class UnlockedShortly {
 +getName() : String
 }
 
-
 Locked --|> DoorState
-
 Propped --|> DoorState
-
 Unlocked --|> DoorState
-
 UnlockedShortly --|> DoorState
 
 class Actions {
@@ -202,9 +229,8 @@ class Main {
 }
 
 note right of Main::main
-DirectoryAreas.makeArea()
-DirectoryUsers.makeUsers()
-DirectoryUserGroups.makeUserGroups()
-
+DirectoryAreas.getInstance().makeArea()
+DirectoryUsers.getInstance().makeUsers()
+DirectoryUserGroups.getInstance().makeUserGroups()
 end note
 @enduml

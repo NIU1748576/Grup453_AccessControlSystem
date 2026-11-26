@@ -2,10 +2,15 @@ package baseNoStates;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
+// Concrete State of the state pattern, representing a door that is unlocked and can be opened or closed freely.
+// It allows locking only when the door is closed, ignores redundant unlock/unlockShortly requests.
 public class UnlockedShortly extends DoorState {
   private final LocalDateTime timeSinceUnlockedShortly;
-  private static final int LOCK_TIMER = 10; // seconds
+  public static final int LOCK_TIMER = 10; // seconds the door will stay unlocked shortly
+  private static final Logger logger = LoggerFactory.getLogger(UnlockedShortly.class);
 
   public UnlockedShortly(Door door) {
     super(door);
@@ -16,35 +21,34 @@ public class UnlockedShortly extends DoorState {
   public void open() {
     if (door.isClosed()) {
       door.setClosed(false);
+      logger.info("Opened door " + door.getId());
     } else {
-      System.out.println("Can't open door " + door.getId() + " because it's already open");
+      logger.warn("Can't open door " + door.getId() + " because it's already open");
     }
   }
 
   @Override
   public void close() {
     if (door.isClosed()) {
-      System.out.println("Can't close door " + door.getId() + " because it's already closed");
+      logger.warn("Can't close door " + door.getId() + " because it's already closed");
     } else {
       door.setClosed(true);
+      logger.info("Closed door " + door.getId());
     }
   }
 
   @Override
   public void lock() {
-    System.out.println("Can't lock door " + door.getId() + " while unlocked shortly");
+    logger.warn("Can't lock door " + door.getId() + " while unlocked shortly");
   }
 
   @Override
   public void unlock() {
-    System.out.println("Can't unlock door " + door.getId() + " because it's already unlocked");
+    logger.warn("Can't unlock door " + door.getId() + " because it's already unlocked");
   }
 
   @Override
-  public void unlockShortly() {
-    System.out.println("Can't unlock shortly door " + door.getId()
-        + " because it's already unlocked or open/propped");
-  }
+  public void unlockShortly() { logger.warn("Can't unlock shortly door " + door.getId() + " because it's already unlocked"); }
 
   @Override
   public void update(LocalDateTime now) {
@@ -56,8 +60,10 @@ public class UnlockedShortly extends DoorState {
 
       if (door.isClosed()) {
         setState(new Locked(door));
+        logger.warn("Door " + door.getId() +  " has been locked");
       } else {
         setState(new Propped(door));
+        logger.warn("Door " + door.getId() +  " has been propped");
       }
     }
   }

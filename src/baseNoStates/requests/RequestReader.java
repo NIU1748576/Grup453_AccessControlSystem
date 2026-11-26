@@ -5,11 +5,17 @@ import baseNoStates.*;
 import java.time.*;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Objects;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
-public class RequestReader implements Request {
+//Class in charge of checking whether a user is authorized to perform an action on a door.
+//It processes the request, verifies the user's permissions and the door's state, and records
+//whether the request is accepted or rejected and why.
+  public class RequestReader implements Request {
   private final String credential; // who
   private final String action;     // what
   private final LocalDateTime now; // when
@@ -19,6 +25,7 @@ public class RequestReader implements Request {
   private final ArrayList<String> reasons; // why not authorized
   private String doorStateName;
   private boolean doorClosed;
+  private static final Logger logger = LoggerFactory.getLogger(RequestReader.class);
 
   public RequestReader(String credential, String action, LocalDateTime now, String doorId) {
     this.credential = credential;
@@ -51,15 +58,15 @@ public class RequestReader implements Request {
       userName = "unknown";
     }
     return "Request{"
-            + "credential=" + credential
-            + ", userName=" + userName
-            + ", action=" + action
-            + ", now=" + now
-            + ", doorID=" + doorId
-            + ", closed=" + doorClosed
-            + ", authorized=" + authorized
-            + ", reasons=" + reasons
-            + "}";
+        + "credential=" + credential
+        + ", userName=" + userName
+        + ", action=" + action
+        + ", now=" + now
+        + ", doorID=" + doorId
+        + ", closed=" + doorClosed
+        + ", authorized=" + authorized
+        + ", reasons=" + reasons
+        + "}";
   }
 
   public JSONObject answerToJson() {
@@ -76,12 +83,12 @@ public class RequestReader implements Request {
   // see if the request is authorized and put this into the request, then send it to the door.
   // if authorized, perform the action.
   public void process() {
-    User user = DirectoryUsers.findUserByCredential(credential);
-    Door door = DirectoryAreas.findDoorById(doorId);
+    User user = DirectoryUsers.getInstance().findUserByCredential(credential);
+    Door door = DirectoryAreas.getInstance().findDoorById(doorId);
     //Debugging commands
     if(user != null) {
-      System.out.println("The user " + user.getName() +" belongs to class " + user.getUserGroup().getName());
-      System.out.println("Members of " + user.getUserGroup().getName() + " are: " + user.getUserGroup().getUsers());
+      logger.debug("The user " + user.getName() +" belongs to class " + user.getUserGroup().getName());
+      logger.debug("Members of " + user.getUserGroup().getName() + " are: " + user.getUserGroup().getUsers());
     }
     assert door != null : "door " + doorId + " not found";
     authorize(user, door);
@@ -99,9 +106,6 @@ public class RequestReader implements Request {
       authorized = false;
       addReason("user doesn't exists");
     } else {
-      //TODO: get the who, where, when and what in order to decide, and if not
-      // authorized add the reason(s)
-
       Schedule employeeSchedule = new Schedule(LocalDate.of(LocalDate.now().getYear(),9,1), LocalDate.of(LocalDate.now().getYear() + 1, 3, 1), LocalTime.of(9,0),LocalTime.of(17,0),new ArrayList<>(Arrays.asList(DayOfWeek.MONDAY, DayOfWeek.TUESDAY, DayOfWeek.WEDNESDAY, DayOfWeek.THURSDAY, DayOfWeek.FRIDAY)));
       Schedule managerSchedule = new Schedule(LocalDate.of(LocalDate.now().getYear(),9,1), LocalDate.of(LocalDate.now().getYear() + 1, 3, 1), LocalTime.of(8,0), LocalTime.of(20,0), new ArrayList<>(Arrays.asList(DayOfWeek.MONDAY, DayOfWeek.TUESDAY, DayOfWeek.WEDNESDAY, DayOfWeek.THURSDAY, DayOfWeek.FRIDAY, DayOfWeek.SATURDAY)));
       switch (user.getUserGroup().getName()){      //If user belongs to group 'invalid' nothing is triggered and authorized remains false.
@@ -109,8 +113,8 @@ public class RequestReader implements Request {
           boolean inSchedule = false;
           boolean canAccess = false;
           boolean canDo = false;
-          Space whereTo = DirectoryAreas.findDoorById(doorId).getToSpace();
-          Space whereFrom = DirectoryAreas.findDoorById(doorId).getFromSpace();
+          Space whereTo = Objects.requireNonNull(DirectoryAreas.getInstance().findDoorById(doorId)).getToSpace();
+          Space whereFrom = Objects.requireNonNull(DirectoryAreas.getInstance().findDoorById(doorId)).getFromSpace();
           if(employeeSchedule.contains(now))
             inSchedule = true;
           else
@@ -150,8 +154,7 @@ public class RequestReader implements Request {
       else if (door.getStateName().equals("unlocked_shortly") && action.equals(Actions.LOCK))
         reasons.add("Can't lock a shortly unlocked door");
       else if (authorized)
-          reasons.add("All correct");
+        reasons.add("All correct");
     }
   }
 }
-

@@ -1,32 +1,44 @@
 package baseNoStates;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import java.util.ArrayList;
 import java.util.Arrays;
 
-public final class DirectoryAreas {            //Class designated to create the Area tree with the partition 'building' as its root. Creates all spaces, partitions and doors. Manages the composite structure.
-  private static Area rootArea;   //Area containing every other area. In our case, building.
-  private static ArrayList<Door> allDoors;  //Stores the doors created in the makeArea method.
+// Singleton class. Class designated to create the Area tree with the partition 'building' as its root.
+// Creates all spaces, partitions and doors.
+// Manages the composite structure.
+public final class DirectoryAreas {
+  private static final DirectoryAreas instance = new DirectoryAreas();
+  private Area rootArea;
+  private ArrayList<Door> allDoors;  //Stores the doors created in the makeArea method.
+  private final Logger logger = LoggerFactory.getLogger(DirectoryAreas.class);
 
-  public static void makeArea() {       //Main method. Creates all spaces, partitions and doors and assigns a rootArea. DirectoryDoors used to create the doors, but it was moved here to assign areas to them.
+  private DirectoryAreas() { logger.debug("Creating instance of DirectoryAreas");}
+
+  public static DirectoryAreas getInstance() { return instance; }
+
+  public void makeArea() { // Creates the area tree, including the doors
+    logger.debug("Initializing area tree and doors");
     // PARTITIONS
-    Partition building = new Partition("building", null);
-    Partition basement = new Partition("basement", building);
-    Partition groundFloor = new Partition("ground_floor", building);
-    Partition floor1 = new Partition("floor1", building);
+    Partition building = new Partition("building", "",null);
+    Partition basement = new Partition("basement", "",building);
+    Partition groundFloor = new Partition("ground_floor", "",building);
+    Partition floor1 = new Partition("floor1", "",building);
     building.addChild(basement);
     building.addChild(groundFloor);
     building.addChild(floor1);
 
     // SPACES
-    Space parking = new Space("parking", basement);
-    Space hall = new Space("hall", groundFloor);
-    Space room1 = new Space("room1", groundFloor);
-    Space room2 = new Space("room2", groundFloor);
-    Space room3 = new Space("room3", floor1);
-    Space corridor = new Space("corridor", floor1);
-    Space it = new Space("IT", floor1);
-    Space stairs = new Space("stairs", building);
-    Space exterior = new Space("exterior", building);
+    Space parking = new Space("parking", "",basement);
+    Space hall = new Space("hall", "",groundFloor);
+    Space room1 = new Space("room1", "",groundFloor);
+    Space room2 = new Space("room2", "",groundFloor);
+    Space room3 = new Space("room3", "",floor1);
+    Space corridor = new Space("corridor", "",floor1);
+    Space it = new Space("IT", "",floor1);
+    Space stairs = new Space("stairs", "",building);
+    Space exterior = new Space("exterior", "",building);
     basement.addChild(parking);
     groundFloor.addChild(hall);
     groundFloor.addChild(room1);
@@ -57,23 +69,28 @@ public final class DirectoryAreas {            //Class designated to create the 
     rootArea = building;
   }
 
-
-  public static Area findAreaById(String id) {   //Calls itself on the Area class implementation. Returns an Area object given its id. Returns null if not found.
-    return rootArea.findAreaById(id);
+  public Area findAreaById(String id) {
+    if (rootArea == null) {
+      return null;
+    }
+    FindAreaByIdVisitor visitor = new FindAreaByIdVisitor(id);
+    rootArea.acceptVisitor(visitor);
+    return visitor.getFoundArea();
   }
 
-  public static Door findDoorById(String id) {   //Returns a Door object given its id. Returns null if not found.
+  public Door findDoorById(String id) {
     for (Door allDoor : allDoors) {
       if (allDoor.getId().equals(id)) {
         return allDoor;
       }
     }
+    logger.warn("door with id " + id + " not found");
     return null;
   }
 
   // this is needed by RequestRefresh
-  public static ArrayList<Door> getAllDoors() { 
-    System.out.println(allDoors);
+  public ArrayList<Door> getAllDoors() {
+    logger.debug("" + allDoors);
     return allDoors;
   }
 }

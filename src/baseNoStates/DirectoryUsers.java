@@ -1,12 +1,22 @@
 package baseNoStates;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import java.util.ArrayList;
 
-public final class DirectoryUsers {             
-  // Utility class designated to create and manage all User instances in the system.
-  private static final ArrayList<User> users = new ArrayList<>();  //ArrayList of all Users.
+// Singleton class. Utility class designated to create and manage all User instances in the system.
+public final class DirectoryUsers {
+  private final ArrayList<User> users = new ArrayList<>();  //ArrayList of all Users.
+  private static final DirectoryUsers instance = new DirectoryUsers();
+  private final Logger logger = LoggerFactory.getLogger(DirectoryUsers.class);
 
-  public static void makeUsers() {  
+  private DirectoryUsers() { logger.debug("Creating instance of DirectoryUsers"); }
+
+  public static DirectoryUsers getInstance() {
+    return instance;
+  }
+  public void makeUsers() {
+    logger.debug("Initializing users");
     // Instantiates all system users across different privilege tiers 
     // (blank, employees, managers, admin) and stores them in the master list.
 
@@ -40,8 +50,7 @@ public final class DirectoryUsers {
     users.add(new User("Ana", "11343"));
   }
 
-  public static User findUserByCredential(String credential) {   
-    // Searches the global registry and returns a User object given its credential ID. Returns null if no match is found.
+  public User findUserByCredential(String credential) {
     for (User user : users) {
       if (user.getCredential().equals(credential)) {
         return user;

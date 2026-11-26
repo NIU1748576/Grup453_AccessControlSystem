@@ -1,24 +1,24 @@
 package baseNoStates;
 
-import java.util.ArrayList;
+// Abstract class representing a node in the building's area hierarchy (a Space or a Partition).
+// Acts as the Component in the Composite pattern and as an Element in the Visitor pattern so
+// traversal operations can be implemented outside the tree structure.
+public abstract class Area {
+  protected final String id;
+  protected final String description;
+  private final Partition parent;
 
-public abstract class Area {          
-// Abstract class meant to represent a room/group of rooms. It can either be a space or a partition through inheritance.
-// We use the Composite pattern in this case because the physical structure of a building is a tree-shaped part-whole hierarchy.
-// 'Component' element of the composite design pattern.
-  private final String id;  //Area id
-  private final Area parent; //Parent area
-
-  public Area(String id, Area parent) {     //Class constructor. Assigns the area's id and it's parent.
+  public Area(String id, String description , Partition parent) {
     this.id = id;
+    this.description = description;
     this.parent = parent;
   }
 
   public String getId() {
     return id;
-  }   //Returns the area's id.
+  }
 
-  public abstract ArrayList<Door> getDoorsGivingAccess();      //Abstract function. Returns ArrayList of doors giving access to the area.
-  public abstract Area findAreaById(String id);     //Abstract function. Returns Area object given its id.
-  public abstract ArrayList<Space> getSpaces();     //Abstract function. Returns an ArrayList of the spaces contained in the area. If area is a space, it returns an ArrayList of itself.
+  public abstract void acceptVisitor(AreaVisitor visitor);
+
+  public Partition getParent() { return parent; }
 }
