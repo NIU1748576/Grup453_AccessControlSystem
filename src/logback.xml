@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+
+    <!-- ===================================================== -->
+    <!-- APPENDERS                                             -->
+    <!-- ===================================================== -->
+
+    <!-- TERMINAL -->
+    <appender name="STDOUT" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>%d{HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n</pattern>
+        </encoder>
+    </appender>
+
+    <!-- HTML -->
+    <appender name="FILE_HTML" class="ch.qos.logback.core.FileAppender">
+        <file>logs/access-control.html</file>
+        <append>true</append>
+        <encoder class="ch.qos.logback.core.encoder.LayoutWrappingEncoder">
+            <layout class="ch.qos.logback.classic.html.HTMLLayout">
+                <pattern>%relative/%thread/%mdc/%level/%logger/%msg</pattern>
+            </layout>
+        </encoder>
+    </appender>
+
+    <!-- TXT  -->
+    <appender name="FILE_TXT" class="ch.qos.logback.core.FileAppender">
+        <file>logs/access-control.log</file>
+        <append>true</append>
+        <encoder>
+            <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n</pattern>
+        </encoder>
+    </appender>
+
+    <!-- ===================================================== -->
+    <!-- LOGGER CONFIGURATION                                  -->
+    <!-- ===================================================== -->
+
+
+    <!-- ========== OPTION 1: ONLY MILESTONE 1 ========== -->
+    <!--
+    <logger name="baseNoStates.Door"/>
+    <logger name="baseNoStates.Locked"/>
+    <logger name="baseNoStates.Unlocked"/>
+    <logger name="baseNoStates.Propped"/>
+    <logger name="baseNoStates.UnlockedShortly"/>
+    <logger name="baseNoStates.RequestArea"/>
+    <logger name="baseNoStates.RequestReader"/>
+    <logger name="baseNoStates.Area"/>
+    <logger name="baseNoStates.Partition"/>
+    <logger name="baseNoStates.Space"/>
+    <logger name="baseNoStates.DirectoryAreas"/>
+    <logger name="baseNoStates.DirectoryUserGroups"/>
+    <logger name="baseNoStates.DirectoryUsers"/>
+    <logger name="baseNoStates.Clock"/>
+    <logger name="baseNoStates.WebServer" level="WARN"/>
+
+    <root level="OFF">
+        <appender-ref ref="STDOUT"/>
+        <appender-ref ref="FILE_HTML"/>
+        <appender-ref ref="FILE_TXT"/>
+    </root>
+    -->
+
+    <!-- ========== OPTION 2: ONLY MILESTONE 2 ========== -->
+    <!--
+    <logger name="baseNoStates.DoorsGivingAccessVisitor" level="DEBUG"/>
+    <logger name="baseNoStates.FindAreaByIdVisitor" level="DEBUG"/>
+    <logger name="baseNoStates.DirectoryAreas" level="DEBUG"/>
+    <logger name="baseNoStates.DirectoryUserGroups" level="DEBUG"/>
+    <logger name="baseNoStates.DirectoryUsers" level="DEBUG"/>
+    <logger name="baseNoStates.Clock" level="DEBUG"/>
+
+    <root level="OFF">
+        <appender-ref ref="STDOUT"/>
+        <appender-ref ref="FILE_HTML"/>
+        <appender-ref ref="FILE_TXT"/>
+    </root>
+    -->
+
+
+   <!-- ========== OPTION 3: ALL CLASS ========== -->
+
+    <root level="INFO">
+        <appender-ref ref="STDOUT"/>
+        <appender-ref ref="FILE_HTML"/>
+        <appender-ref ref="FILE_TXT"/>
+    </root>
+
+</configuration>
